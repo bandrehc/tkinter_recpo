@@ -1,0 +1,163 @@
+INSTALACION - BUSCADOR MINEROS PERU (RECPO + Formalizados)
+============================================================
+Sistema operativo: Windows 10 / Windows 11
+Fecha: 2026-06-09
+API consultada: https://mineros-peru.vercel.app
+
+IMPORTANTE: Esta aplicacion NO requiere Google Chrome ni ChromeDriver.
+            Usa una API REST directamente. Solo necesita Python y conexion
+            a internet.
+
+
+REQUISITOS PREVIOS
+------------------
+1. Python 3.10 o superior instalado
+   Descargar en: https://www.python.org/downloads/
+   IMPORTANTE: Durante la instalacion marcar la casilla
+               "Add Python to PATH"
+
+2. Conexion a internet activa para acceder a la API
+
+
+PASO 1 - VERIFICAR PYTHON
+--------------------------
+Abrir CMD o PowerShell y ejecutar:
+
+    python --version
+
+Debe mostrar: Python 3.10.x o superior.
+Si aparece error, reiniciar el equipo o reinstalar Python con "Add to PATH" activo.
+
+
+PASO 2 - INSTALAR DEPENDENCIAS
+--------------------------------
+Abrir CMD o PowerShell en la carpeta mineros_api/ y ejecutar:
+
+    pip install -r requirements.txt
+
+Dependencias instaladas:
+  - requests  : cliente HTTP para consumir la API REST
+  - pandas    : manejo y exportacion de datos
+  - openpyxl  : exportacion a Excel (.xlsx)
+  - pyarrow   : exportacion a Parquet (.parquet)
+
+Si pip no se reconoce usar:
+
+    python -m pip install -r requirements.txt
+
+
+PASO 3 - EJECUTAR LA APLICACION
+---------------------------------
+
+Interfaz grafica (GUI) - 3 pestanas (Individual, Masiva, Tutorial):
+
+    python consulta_mineros_gui.py
+
+Modo consola (CLI):
+
+    python consulta_mineros_console.py 20613009630
+    python consulta_mineros_console.py 20613009630 10178863431 10190686537
+    python consulta_mineros_console.py -f lista.csv -o resultados.xlsx --formato xlsx
+    python consulta_mineros_console.py --health
+    python consulta_mineros_console.py --help
+
+Opciones del modo consola:
+  RUC(s)                    Uno o mas RUCs directamente como argumentos
+  -f ARCHIVO                Archivo CSV/Excel con columna A de RUCs
+  -o SALIDA                 Archivo de salida (ej: resultados.xlsx)
+  --formato                 Formato: xlsx, csv, txt, parquet, html (default: csv)
+  --delay SEG               Pausa entre batches en segundos (default: 0.10)
+  --json                    Imprimir resultados en JSON (stdout)
+  --health                  Verificar estado de la API y salir
+
+
+ESTRUCTURA DE ARCHIVOS
+------------------------
+mineros_api/
+  consulta_mineros_gui.py              Aplicacion con interfaz grafica (3 pestanas)
+  consulta_mineros_console.py          Aplicacion de linea de comandos
+  requirements.txt                     Dependencias Python
+  INSTALACION_WINDOWS_MINEROS.txt      Este archivo
+
+
+COLUMNAS DEL RESULTADO
+------------------------
+  ruc                : identificador tributario consultado
+  en_recpo           : Si / No (registrado en RECPO MINEM)
+  en_formalizado     : Si / No (en lista de mineros formalizados)
+  declarante         : nombre del titular en RECPO
+  nro_registro       : numero de registro RECPO
+  condicion          : tipo de operacion minera
+  situacion          : estado del registro
+  minero_formalizado : nombre si figura en formalizados
+  error              : mensaje de error tecnico (vacio si todo fue bien)
+
+
+FORMATO DE ENTRADA (MASIVO)
+-----------------------------
+RUCs de 11 digitos separados por coma, por linea o en archivo:
+
+Texto directo (pegar en la GUI o pasar como argumentos al CLI):
+    20613009630,10178863431,10190686537
+
+Archivo Excel/CSV (columna A contiene los RUCs):
+  Columna A: RUC (11 digitos numericos)
+  La primera fila puede ser encabezado o datos directamente.
+
+
+RUC DE PRUEBA
+--------------
+  En RECPO:         20613009630  10178863431
+  En Formalizados:  10190686537  10296667868  20482369791
+
+
+RENDIMIENTO ESPERADO
+---------------------
+  Pausa entre batches  : 0.10 segundos (configurable 0.05 a 0.30)
+  Tamano de batch      : 100 RUCs por request
+  1000 RUCs            : aproximadamente 10 requests (1 segundo de pausa total)
+  Reintentos           : 3 intentos con timeouts 5s, 10s, 15s
+  Sin navegador        : mucho mas rapido que Selenium
+
+
+TROUBLESHOOTING
+----------------
+
+Problema: "ModuleNotFoundError: No module named 'requests'"
+Solucion: pip install -r requirements.txt
+
+Problema: "ModuleNotFoundError: No module named 'tkinter'"
+Solucion: Reinstalar Python oficial desde python.org con instalacion completa.
+          Tkinter viene incluido en la instalacion estandar de Python.
+
+Problema: "ConnectionError" o todos los resultados tienen error
+Solucion 1: Verificar conexion a internet.
+Solucion 2: Verificar el estado de la API con:
+            python consulta_mineros_console.py --health
+Solucion 3: La API puede estar en mantenimiento. Reintentar en unos minutos.
+
+Problema: "HTTP 429" o errores de rate limiting
+Solucion: Aumentar el delay:
+            python consulta_mineros_console.py -f lista.csv --delay 0.20
+
+Problema: "PermissionError" al exportar
+Solucion: Cerrar el archivo si esta abierto en Excel u otro programa.
+
+Problema: Error al cargar archivo Excel
+Solucion: Asegurarse que los RUCs esten en la primera columna (A).
+          No debe tener columnas combinadas (merge).
+          La primera fila puede ser encabezado o datos directamente.
+
+
+NOTAS ADICIONALES
+------------------
+  La aplicacion NO usa Google Chrome, Selenium ni WebDriver.
+  Conecta directamente a la API REST, lo que la hace mas rapida y
+  confiable que las aplicaciones Selenium del conjunto BCP.
+
+  Los datos provienen de los registros publicos RECPO y Mineros
+  Formalizados del Ministerio de Energia y Minas (MINEM) del Peru.
+
+  La disponibilidad del servicio depende de la API externa
+  mineros-peru.vercel.app, que a su vez depende de los datos
+  del MINEM.
